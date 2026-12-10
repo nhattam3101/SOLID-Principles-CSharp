@@ -57,10 +57,14 @@ internal static class Program
         Verify(tryRemoveItem(3) && tryRemoveItem(2), "Xóa kẹp dây và lót chuột.");
         Verify(calculateTotals() == (400_000m, 0m, 400_000m), "Tính lại sau khi xóa sản phẩm.");
 
+        output.WriteLine();
         Verify(!tryAddItem(1, 0), "Từ chối số lượng bằng 0.");
+        output.WriteLine("Không thể thêm chuột với số lượng 0.");
         Verify(!tryAddItem(1, -1), "Từ chối số lượng âm.");
         Verify(!tryAddItem(99, 1), "Từ chối mã ngoài danh mục.");
+        output.WriteLine("Không thể thêm sản phẩm có mã 99 vì mã này không có trong danh mục.");
         Verify(!tryRemoveItem(2), "Báo lỗi khi xóa mã đã vắng mặt.");
+        output.WriteLine("Không thể xóa lót chuột vì sản phẩm không có trong giỏ.");
         Verify(items.Count == 1 && items[0].Quantity == 2, "Giữ nguyên giỏ sau thao tác lỗi.");
 
         Verify(tryRemoveItem(1) && items.Count == 0, "Xóa toàn bộ dòng kể cả khi số lượng lớn hơn một.");
@@ -68,6 +72,8 @@ internal static class Program
         using var emptySummary = new StringWriter(output.FormatProvider);
         printSummary(emptySummary);
         Verify(emptySummary.ToString().Contains("Giỏ hàng trống."), "Hiển thị thông báo khi giỏ trống.");
+        output.WriteLine();
+        output.Write(emptySummary.ToString());
 
         return output.ToString();
     }
