@@ -11,15 +11,26 @@ public sealed class DiscountCalculator
 {
     public decimal CalculatePayable(decimal subtotal, DiscountType discountType)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(subtotal);
+        if (subtotal < 0m)
+            throw new ArgumentOutOfRangeException(nameof(subtotal));
 
-        var discount = discountType switch
+        decimal discount;
+        switch (discountType)
         {
-            DiscountType.Standard => 0m,
-            DiscountType.Member => decimal.Floor(subtotal * 0.10m),
-            DiscountType.Voucher => subtotal >= 200_000m ? 20_000m : 0m,
-            _ => throw new ArgumentOutOfRangeException(nameof(discountType))
-        };
+            case DiscountType.Standard:
+                discount = 0m;
+                break;
+            case DiscountType.Member:
+                discount = decimal.Floor(subtotal * 0.10m);
+                break;
+            case DiscountType.Voucher:
+                discount = 0m;
+                if (subtotal >= 200_000m)
+                    discount = 20_000m;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(discountType));
+        }
 
         return subtotal - discount;
     }

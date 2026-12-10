@@ -1,3 +1,13 @@
 namespace _01_SingleResponsibility;
 
-public sealed record Product(string Title, decimal Price);
+public sealed class Product
+{
+    public Product(string title, decimal price)
+    {
+        Title = title;
+        Price = price;
+    }
+
+    public string Title { get; }
+    public decimal Price { get; }
+}

@@ -6,10 +6,16 @@ public sealed class SavingsAccount : BankAccount
 
     public SavingsAccount(decimal openingBalance, decimal minimumBalance) : base(openingBalance)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(minimumBalance);
-        ArgumentOutOfRangeException.ThrowIfLessThan(openingBalance, minimumBalance);
+        if (minimumBalance < 0m)
+            throw new ArgumentOutOfRangeException(nameof(minimumBalance));
+        if (openingBalance < minimumBalance)
+            throw new ArgumentOutOfRangeException(nameof(openingBalance));
+
         _minimumBalance = minimumBalance;
     }
 
-    public override decimal AvailableToWithdraw => Balance - _minimumBalance;
+    public override decimal AvailableToWithdraw
+    {
+        get { return Balance - _minimumBalance; }
+    }
 }

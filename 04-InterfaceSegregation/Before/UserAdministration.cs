@@ -1,8 +1,21 @@
 namespace _04_InterfaceSegregation.Before;
 
-internal sealed class UserAdministration(UserStore store) : IUserManagement
+internal sealed class UserAdministration : IUserManagement
 {
-    public User? FindById(int userId) => store.FindById(userId);
+    private readonly UserStore _store;
 
-    public bool TryDisable(int userId) => store.TryDisable(userId);
+    public UserAdministration(UserStore store)
+    {
+        _store = store;
+    }
+
+    public User? FindById(int userId)
+    {
+        return _store.FindById(userId);
+    }
+
+    public bool TryDisable(int userId)
+    {
+        return _store.TryDisable(userId);
+    }
 }

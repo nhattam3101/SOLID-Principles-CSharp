@@ -4,7 +4,7 @@ internal static class Program
 {
     private static void Main()
     {
-        Before.BankAccount checkingBefore = new(250_000m);
+        Before.BankAccount checkingBefore = new Before.BankAccount(250_000m);
         Before.BankAccount savingsBefore = new Before.SavingsAccount(250_000m, 100_000m);
 
         Verify(TryWithdrawFullBalance(checkingBefore) && checkingBefore.Balance == 0m,
@@ -18,8 +18,10 @@ internal static class Program
         Console.WriteLine("After — Cả hai loại tài khoản đều cho rút hết phần có thể rút và giữ đúng số dư tối thiểu.");
     }
 
-    private static bool TryWithdrawFullBalance(Before.BankAccount account) =>
-        account.TryWithdraw(account.Balance);
+    private static bool TryWithdrawFullBalance(Before.BankAccount account)
+    {
+        return account.TryWithdraw(account.Balance);
+    }
 
     private static void VerifyWithdrawalContract(After.BankAccount account, decimal expectedRemaining)
     {

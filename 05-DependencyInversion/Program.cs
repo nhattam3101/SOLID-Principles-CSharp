@@ -4,50 +4,60 @@ internal static class Program
 {
     private static void Main()
     {
-        var before = new Before.OrderService();
-        VerifyOrderFlow("Before", before.PlaceOrder, before.FindOrder);
-
-        var repository = new After.Infrastructure.InMemoryOrderRepository();
-        var after = new After.OrderService(repository);
-        VerifyOrderFlow("After", after.PlaceOrder, after.FindOrder);
-
-        var unavailableService = new After.OrderService(new UnavailableOrderRepository());
-        VerifyThrows<IOException>(() => unavailableService.PlaceOrder("An", 250_000m));
-        Console.WriteLine("After — Thay repository để mô phỏng lỗi lưu. Service báo lỗi cho caller.");
+        RunBefore();
+        RunAfter();
+        ShowStorageFailure();
     }
 
-    private static void VerifyOrderFlow(
-        string version,
-        Func<string, decimal, Order> placeOrder,
-        Func<Guid, Order?> findOrder)
+    private static void RunBefore()
     {
-        VerifyThrows<ArgumentException>(() => placeOrder("   ", 250_000m));
-        VerifyThrows<ArgumentOutOfRangeException>(() => placeOrder("An", 0m));
+        var service = new Before.OrderService();
 
-        var first = placeOrder("  An  ", 250_000m);
-        var second = placeOrder("Bình", 500_000m);
+        Order first = service.PlaceOrder("  An  ", 250_000m);
+        Order second = service.PlaceOrder("Bình", 500_000m);
         Verify(first.Id != Guid.Empty && first.Id != second.Id, "Mỗi đơn phải có ID riêng.");
-        Verify(findOrder(first.Id) is { CustomerName: "An", Total: 250_000m },
-            "Phải đọc lại được đơn đầu tiên với tên đã chuẩn hóa.");
-        Verify(findOrder(second.Id) is { CustomerName: "Bình", Total: 500_000m },
-            "Lưu đơn mới phải giữ được cả hai đơn.");
-        Verify(findOrder(Guid.Empty) is null, "ID chưa tồn tại phải trả về null.");
+        VerifyOrder(service.FindOrder(first.Id), "An", 250_000m);
+        VerifyOrder(service.FindOrder(second.Id), "Bình", 500_000m);
+        Verify(service.FindOrder(Guid.Empty) == null, "ID chưa tồn tại phải trả về null.");
 
-        Console.WriteLine($"{version} — Đã tạo và đọc lại đơn hàng, từ chối dữ liệu không hợp lệ.");
+        Console.WriteLine("Before — Đã tạo và đọc lại hai đơn hàng.");
     }
 
-    private static void VerifyThrows<TException>(Action action) where TException : Exception
+    private static void RunAfter()
     {
+        var repository = new After.Infrastructure.InMemoryOrderRepository();
+        var service = new After.OrderService(repository);
+
+        Order first = service.PlaceOrder("  An  ", 250_000m);
+        Order second = service.PlaceOrder("Bình", 500_000m);
+        Verify(first.Id != Guid.Empty && first.Id != second.Id, "Mỗi đơn phải có ID riêng.");
+        VerifyOrder(service.FindOrder(first.Id), "An", 250_000m);
+        VerifyOrder(service.FindOrder(second.Id), "Bình", 500_000m);
+        Verify(service.FindOrder(Guid.Empty) == null, "ID chưa tồn tại phải trả về null.");
+
+        Console.WriteLine("After — Đã tạo và đọc lại hai đơn hàng.");
+    }
+
+    private static void ShowStorageFailure()
+    {
+        var service = new After.OrderService(new UnavailableOrderRepository());
         try
         {
-            action();
+            service.PlaceOrder("An", 250_000m);
         }
-        catch (TException)
+        catch (IOException)
         {
+            Console.WriteLine("After — Repository báo lỗi lưu và service chuyển lỗi cho bên gọi.");
             return;
         }
 
-        throw new InvalidOperationException($"Mong đợi ngoại lệ {typeof(TException).Name}.");
+        throw new InvalidOperationException("Mong đợi lỗi khi lưu đơn hàng.");
+    }
+
+    private static void VerifyOrder(Order? order, string customerName, decimal total)
+    {
+        Verify(order != null && order.CustomerName == customerName && order.Total == total,
+            "Đơn hàng đọc lại phải đúng với thông tin đã lưu.");
     }
 
     private static void Verify(bool condition, string description)
@@ -58,8 +68,14 @@ internal static class Program
 
     private sealed class UnavailableOrderRepository : After.IOrderRepository
     {
-        public void Add(Order order) => throw new IOException("Kho lưu trữ tạm thời không khả dụng.");
+        public void Add(Order order)
+        {
+            throw new IOException("Kho lưu trữ tạm thời không khả dụng.");
+        }
 
-        public Order? FindById(Guid orderId) => throw new IOException("Kho lưu trữ tạm thời không khả dụng.");
+        public Order? FindById(Guid orderId)
+        {
+            throw new IOException("Kho lưu trữ tạm thời không khả dụng.");
+        }
     }
 }

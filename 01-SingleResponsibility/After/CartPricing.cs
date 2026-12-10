@@ -2,11 +2,16 @@ namespace _01_SingleResponsibility.After;
 
 public sealed class CartPricing
 {
-    public (decimal Subtotal, decimal Discount, decimal Total) CalculateTotals(
-        IReadOnlyList<ShoppingCartItem> items)
+    public CartTotals CalculateTotals(IReadOnlyList<ShoppingCartItem> items)
     {
-        var subtotal = items.Sum(item => item.LineTotal);
-        var discount = subtotal >= 500_000m ? decimal.Floor(subtotal * 0.10m) : 0m;
-        return (subtotal, discount, subtotal - discount);
+        decimal subtotal = 0m;
+        foreach (ShoppingCartItem item in items)
+            subtotal += item.LineTotal;
+
+        decimal discount = 0m;
+        if (subtotal >= 500_000m)
+            discount = decimal.Floor(subtotal * 0.10m);
+
+        return new CartTotals(subtotal, discount);
     }
 }

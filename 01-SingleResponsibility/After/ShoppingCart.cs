@@ -3,7 +3,7 @@ namespace _01_SingleResponsibility.After;
 public sealed class ShoppingCart
 {
     private readonly IReadOnlyDictionary<int, Product> _catalog;
-    private readonly List<ShoppingCartItem> _items = [];
+    private readonly List<ShoppingCartItem> _items = new List<ShoppingCartItem>();
 
     public ShoppingCart(IReadOnlyDictionary<int, Product> catalog)
     {
@@ -15,31 +15,42 @@ public sealed class ShoppingCart
 
     public bool TryAddItem(int productId, int quantity)
     {
-        if (quantity <= 0 || !_catalog.TryGetValue(productId, out var product))
+        if (quantity <= 0 || !_catalog.TryGetValue(productId, out Product? product))
             return false;
 
-        var index = _items.FindIndex(item => item.ProductId == productId);
-        if (index < 0)
+        int index = FindItemIndex(productId);
+        if (index == -1)
         {
             _items.Add(new ShoppingCartItem(productId, product.Title, product.Price, quantity));
             return true;
         }
 
-        var existing = _items[index];
-        if (quantity > int.MaxValue - existing.Quantity)
+        ShoppingCartItem item = _items[index];
+        if (quantity > int.MaxValue - item.Quantity)
             return false;
 
-        _items[index] = existing with { Quantity = existing.Quantity + quantity };
+        _items[index] = new ShoppingCartItem(item.ProductId, item.Title, item.Price, item.Quantity + quantity);
         return true;
     }
 
     public bool TryRemoveItem(int productId)
     {
-        var index = _items.FindIndex(item => item.ProductId == productId);
-        if (index < 0)
+        int index = FindItemIndex(productId);
+        if (index == -1)
             return false;
 
         _items.RemoveAt(index);
         return true;
+    }
+
+    private int FindItemIndex(int productId)
+    {
+        for (int index = 0; index < _items.Count; index++)
+        {
+            if (_items[index].ProductId == productId)
+                return index;
+        }
+
+        return -1;
     }
 }

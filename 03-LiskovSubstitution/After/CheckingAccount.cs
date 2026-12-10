@@ -1,6 +1,13 @@
 namespace _03_LiskovSubstitution.After;
 
-public sealed class CheckingAccount(decimal openingBalance) : BankAccount(openingBalance)
+public sealed class CheckingAccount : BankAccount
 {
-    public override decimal AvailableToWithdraw => Balance;
+    public CheckingAccount(decimal openingBalance) : base(openingBalance)
+    {
+    }
+
+    public override decimal AvailableToWithdraw
+    {
+        get { return Balance; }
+    }
 }

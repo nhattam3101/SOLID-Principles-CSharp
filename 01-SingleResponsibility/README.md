@@ -6,7 +6,7 @@ Chạy từ thư mục Solution.
 dotnet run --project 01-SingleResponsibility
 ```
 
-`Program.cs` chạy cùng một kịch bản cho hai phiên bản và so sánh đầu ra. Kịch bản kiểm chứng việc gộp sản phẩm trùng mã, tính tiền dưới và đúng ngưỡng 500.000 VND, làm tròn tiền giảm, xóa cả dòng, giữ nguyên giỏ sau thao tác lỗi và xử lý giỏ trống. Mỗi phiên bản in bản tổng kết khi vừa đạt ngưỡng, thông báo thao tác lỗi và bản tổng kết khi giỏ trống.
+`Program.cs` chạy cùng một kịch bản cho hai phiên bản và kiểm tra các kết quả mong đợi. Kịch bản gồm gộp sản phẩm trùng mã, tính tiền dưới và đúng ngưỡng 500.000 VND, làm tròn tiền giảm, xóa cả dòng, giữ nguyên giỏ sau thao tác lỗi và xử lý giỏ trống. Mỗi phiên bản in bản tổng kết để bạn đối chiếu.
 
 ## Before
 

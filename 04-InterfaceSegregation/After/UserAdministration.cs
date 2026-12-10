@@ -1,6 +1,16 @@
 namespace _04_InterfaceSegregation.After;
 
-internal sealed class UserAdministration(UserStore store) : IUserAdministration
+internal sealed class UserAdministration : IUserAdministration
 {
-    public bool TryDisable(int userId) => store.TryDisable(userId);
+    private readonly UserStore _store;
+
+    public UserAdministration(UserStore store)
+    {
+        _store = store;
+    }
+
+    public bool TryDisable(int userId)
+    {
+        return _store.TryDisable(userId);
+    }
 }

@@ -1,9 +1,21 @@
 namespace _04_InterfaceSegregation.Before;
 
-internal sealed class UserDirectory(UserStore store) : IUserManagement
+internal sealed class UserDirectory : IUserManagement
 {
-    public User? FindById(int userId) => store.FindById(userId);
+    private readonly UserStore _store;
 
-    public bool TryDisable(int userId) =>
+    public UserDirectory(UserStore store)
+    {
+        _store = store;
+    }
+
+    public User? FindById(int userId)
+    {
+        return _store.FindById(userId);
+    }
+
+    public bool TryDisable(int userId)
+    {
         throw new NotSupportedException("Danh bạ chỉ hỗ trợ tra cứu người dùng.");
+    }
 }

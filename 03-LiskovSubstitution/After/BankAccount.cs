@@ -4,7 +4,9 @@ public abstract class BankAccount
 {
     protected BankAccount(decimal openingBalance)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(openingBalance);
+        if (openingBalance < 0m)
+            throw new ArgumentOutOfRangeException(nameof(openingBalance));
+
         Balance = openingBalance;
     }
 
@@ -15,7 +17,9 @@ public abstract class BankAccount
 
     public void Deposit(decimal amount)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+        if (amount <= 0m)
+            throw new ArgumentOutOfRangeException(nameof(amount));
+
         Balance += amount;
     }
 

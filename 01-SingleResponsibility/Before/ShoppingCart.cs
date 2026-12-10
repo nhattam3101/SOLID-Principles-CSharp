@@ -3,7 +3,7 @@ namespace _01_SingleResponsibility.Before;
 public sealed class ShoppingCart
 {
     private readonly IReadOnlyDictionary<int, Product> _catalog;
-    private readonly List<ShoppingCartItem> _items = [];
+    private readonly List<ShoppingCartItem> _items = new List<ShoppingCartItem>();
 
     public ShoppingCart(IReadOnlyDictionary<int, Product> catalog)
     {
@@ -15,39 +15,56 @@ public sealed class ShoppingCart
 
     public bool TryAddItem(int productId, int quantity)
     {
-        if (quantity <= 0 || !_catalog.TryGetValue(productId, out var product))
+        if (quantity <= 0 || !_catalog.TryGetValue(productId, out Product? product))
             return false;
 
-        var index = _items.FindIndex(item => item.ProductId == productId);
-        if (index < 0)
+        int index = FindItemIndex(productId);
+        if (index == -1)
         {
             _items.Add(new ShoppingCartItem(productId, product.Title, product.Price, quantity));
             return true;
         }
 
-        var existing = _items[index];
-        if (quantity > int.MaxValue - existing.Quantity)
+        ShoppingCartItem item = _items[index];
+        if (quantity > int.MaxValue - item.Quantity)
             return false;
 
-        _items[index] = existing with { Quantity = existing.Quantity + quantity };
+        _items[index] = new ShoppingCartItem(item.ProductId, item.Title, item.Price, item.Quantity + quantity);
         return true;
     }
 
     public bool TryRemoveItem(int productId)
     {
-        var index = _items.FindIndex(item => item.ProductId == productId);
-        if (index < 0)
+        int index = FindItemIndex(productId);
+        if (index == -1)
             return false;
 
         _items.RemoveAt(index);
         return true;
     }
 
-    public (decimal Subtotal, decimal Discount, decimal Total) CalculateTotals()
+    private int FindItemIndex(int productId)
     {
-        var subtotal = _items.Sum(item => item.LineTotal);
-        var discount = subtotal >= 500_000m ? decimal.Floor(subtotal * 0.10m) : 0m;
-        return (subtotal, discount, subtotal - discount);
+        for (int index = 0; index < _items.Count; index++)
+        {
+            if (_items[index].ProductId == productId)
+                return index;
+        }
+
+        return -1;
+    }
+
+    public CartTotals CalculateTotals()
+    {
+        decimal subtotal = 0m;
+        foreach (ShoppingCartItem item in _items)
+            subtotal += item.LineTotal;
+
+        decimal discount = 0m;
+        if (subtotal >= 500_000m)
+            discount = decimal.Floor(subtotal * 0.10m);
+
+        return new CartTotals(subtotal, discount);
     }
 
     public void PrintSummary(TextWriter output)
@@ -55,14 +72,16 @@ public sealed class ShoppingCart
         if (_items.Count == 0)
             output.WriteLine("Giỏ hàng trống.");
 
-        foreach (var item in _items)
+        foreach (ShoppingCartItem item in _items)
+        {
             output.WriteLine(
                 "{0} | SL {1} | Đơn giá {2:N0} VND | Thành tiền {3:N0} VND",
                 item.Title, item.Quantity, item.Price, item.LineTotal);
+        }
 
-        var (subtotal, discount, total) = CalculateTotals();
-        output.WriteLine("Tạm tính: {0:N0} VND", subtotal);
-        output.WriteLine("Giảm giá: {0:N0} VND", discount);
-        output.WriteLine("Phải trả: {0:N0} VND", total);
+        CartTotals totals = CalculateTotals();
+        output.WriteLine("Tạm tính: {0:N0} VND", totals.Subtotal);
+        output.WriteLine("Giảm giá: {0:N0} VND", totals.Discount);
+        output.WriteLine("Phải trả: {0:N0} VND", totals.Total);
     }
 }

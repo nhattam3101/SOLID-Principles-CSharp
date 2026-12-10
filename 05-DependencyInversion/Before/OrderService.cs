@@ -2,7 +2,7 @@ namespace _05_DependencyInversion.Before;
 
 internal sealed class OrderService
 {
-    private readonly InMemoryOrderRepository _repository = new();
+    private readonly InMemoryOrderRepository _repository = new InMemoryOrderRepository();
 
     public Order PlaceOrder(string customerName, decimal total)
     {
@@ -11,5 +11,8 @@ internal sealed class OrderService
         return order;
     }
 
-    public Order? FindOrder(Guid orderId) => _repository.FindById(orderId);
+    public Order? FindOrder(Guid orderId)
+    {
+        return _repository.FindById(orderId);
+    }
 }
